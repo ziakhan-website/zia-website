@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code Style Effect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; overflow-x: hidden; font-family: 'Inter', sans-serif; }
+    canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+
+   .section {
+      height: 100vh;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+   .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 40px 60px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      transform: translateZ(0);
+    }
+
+    h1 { font-size: 4rem; font-weight: 800; letter-spacing: -2px; }
+    p { font-size: 1.2rem; opacity: 0.7; margin-top: 10px; }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="section">
+    <div class="glass-card">
+      <h1>CREATIVE DIGITAL</h1>
+      <p>EXPERIENCES</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="glass-card">
+      <h1>RADIANCE</h1>
+      <p>LIGHT • ENERGY • MOTION</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="glass-card">
+      <h1>FRACTURE</h1>
+      <p>BREAK • REBUILD • EVOLVE</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // Scene Setup
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // Particles
+    const particlesCount = 5000;
+    const positions = new Float32Array(particlesCount * 3);
+    const colors = new Float32Array(particlesCount * 3);
+
+    for(let i = 0; i < particlesCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 20;
+      colors[i] = Math.random();
+    }
+
+    const particlesGeometry = new THREE.BufferGeometry();
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const particlesMaterial = new THREE.PointsMaterial({
+      size: 0.02,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.8,
+      blending: THREE.AdditiveBlending
+    });
+
+    const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particles);
+
+    camera.position.z = 5;
+
+    // Mouse movement
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    // Scroll animation
+    let scrollY = 0;
+    window.addEventListener('scroll', () => {
+      scrollY = window.scrollY;
+    });
+
+    // Animation loop
+    const clock = new THREE.Clock();
+
+    function animate() {
+      const elapsedTime = clock.getElapsedTime();
+
+      // Rotate particles
+      particles.rotation.y = elapsedTime * 0.1 + mouseX * 0.5;
+      particles.rotation.x = elapsedTime * 0.05 + mouseY * 0.3;
+
+      // Scroll based camera
+      camera.position.y = -scrollY * 0.002;
+
+      // Animate colors based on time
+      const colors = particlesGeometry.attributes.color.array;
+      for(let i = 0; i < particlesCount; i++) {
+        const i3 = i * 3;
+        colors[i3] = Math.sin(elapsedTime + i * 0.01) * 0.5 + 0.5; // R
+        colors[i3 + 1] = Math.sin(elapsedTime * 0.8 + i * 0.01) * 0.5 + 0.5; // G
+        colors[i3 + 2] = Math.sin(elapsedTime * 0.5 + i * 0.01) * 0.5 + 0.5; // B
+      }
+      particlesGeometry.attributes.color.needsUpdate = true;
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+  </html>
